@@ -1,6 +1,5 @@
 #!/bin/sh
-REPO="https://raw.githubusercontent.com/4us-overdrive/PickleOS_desktop/main"
-BASE="$REPO/PickleOS-linux-0.1/PickleOS-linux"
+REPO="https://raw.githubusercontent.com/4us-overdrive/PickleOS_desktop/main/PickleOS-linux-0.1/PickleOS-linux"
 echo "Pickle-apps bijwerken..."
 tmp=$(mktemp)
 curl -fsSL "$REPO/pickle-apps.list" -o "$tmp" || { echo "repo niet bereikbaar"; exit 1; }
@@ -8,7 +7,7 @@ while read src dest mode rest; do
   [ -z "$src" ] && continue
   case "$src" in \#*) continue ;; esac
   echo "  -> $dest"
-  sudo curl -fsSL "$BASE/$src" -o "$dest" && [ -n "$mode" ] && sudo chmod "$mode" "$dest"
+  sudo curl -fsSL "$REPO/$src" -o "$dest" && [ -n "$mode" ] && sudo chmod "$mode" "$dest"
 done < "$tmp"
 rm -f "$tmp"
 echo "Klaar! Start opnieuw met: pickle-menu"
