@@ -1,0 +1,31 @@
+#!/bin/sh
+set -e
+# Zet de Pickle-achtergrond en het donkere thema systeembreed, voor elke sessie.
+mkdir -p /usr/local/bin /etc/xdg/autostart
+
+cat > /usr/local/bin/pickle-look <<'SH'
+#!/bin/sh
+sleep 3
+WP=/usr/share/backgrounds/pickle/pickle-wallpaper.png
+xfconf-query -c xsettings -p /Net/ThemeName -s Greybird-dark 2>/dev/null || true
+xfconf-query -c xsettings -p /Net/IconThemeName -s Papirus-Dark 2>/dev/null || true
+for p in $(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$'); do
+  xfconf-query -c xfce4-desktop -p "$p" -s "$WP" 2>/dev/null || true
+done
+for m in monitor0 monitorVirtual1 monitorVirtual-1 monitorscreen; do
+  xfconf-query -c xfce4-desktop -n -t string -p "/backdrop/screen0/$m/workspace0/last-image" -s "$WP" 2>/dev/null || true
+  xfconf-query -c xfce4-desktop -n -t int -p "/backdrop/screen0/$m/workspace0/image-style" -s 5 2>/dev/null || true
+done
+xfdesktop --reload 2>/dev/null || true
+SH
+chmod +x /usr/local/bin/pickle-look
+
+cat > /etc/xdg/autostart/pickle-look.desktop <<'EOF'
+[Desktop Entry]
+Type=Application
+Name=Pickle uiterlijk
+Exec=/usr/local/bin/pickle-look
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true
+EOF
