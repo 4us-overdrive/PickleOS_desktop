@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Pickle startmenu
+Comment=Het Pickle-startscherm met tegels
+Exec=pickle-menu
+Icon=/usr/share/plymouth/themes/pickle/logo.png
+Terminal=false
+Categories=System;Utility;
