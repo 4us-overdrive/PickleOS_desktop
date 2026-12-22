@@ -21,6 +21,12 @@ jobs:
             isolinux syslinux-common syslinux-utils \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools rsync
 
+      - name: Rechten goedzetten
+        run: |
+          chmod +x auto/config
+          chmod +x config/hooks/normal/*.hook.chroot || true
+          chmod +x config/includes.chroot/usr/local/bin/* || true
+
       - name: ISO bouwen
         run: |
           lb config
