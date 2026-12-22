@@ -1,0 +1,21 @@
+#!/bin/sh
+# Haalt de nieuwste Pickle-apps uit de GitHub-repo (geen nieuwe ISO nodig).
+REPO="https://raw.githubusercontent.com/4us-overdrive/PickleOS-linux/main"
+echo "Pickle-apps bijwerken vanaf GitHub..."
+tmp=$(mktemp)
+if ! curl -fsSL "$REPO/pickle-apps.list" -o "$tmp"; then
+  echo "Kon de lijst niet ophalen. Staat de repo op openbaar en klopt het adres?"
+  exit 1
+fi
+while read src dest mode rest; do
+  [ -z "$src" ] && continue
+  case "$src" in \#*) continue ;; esac
+  echo "  -> $dest"
+  if sudo curl -fsSL "$REPO/$src" -o "$dest"; then
+    [ -n "$mode" ] && sudo chmod "$mode" "$dest"
+  else
+    echo "     (overgeslagen, niet gevonden: $src)"
+  fi
+done < "$tmp"
+rm -f "$tmp"
+echo "Klaar! 🥒  Start het startmenu opnieuw met: pickle-menu"
