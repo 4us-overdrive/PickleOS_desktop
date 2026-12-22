@@ -18,7 +18,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends \
             live-build git ca-certificates xorriso squashfs-tools debootstrap \
-            isolinux syslinux-common syslinux-utils \
+            isolinux syslinux-common syslinux-utils cpio \
             grub-pc-bin grub-efi-amd64-bin mtools dosfstools rsync
 
       - name: ISO bouwen
@@ -35,7 +35,7 @@ jobs:
           chmod +x auto/config
           chmod +x config/hooks/normal/*.hook.chroot || true
           chmod +x config/includes.chroot/usr/local/bin/* || true
-          lb config
+          lb config --debian-installer none
           lb build
           iso=$(ls *.iso 2>/dev/null | head -n1)
           if [ -z "$iso" ]; then echo "Geen ISO gevonden"; ls -la; exit 1; fi
