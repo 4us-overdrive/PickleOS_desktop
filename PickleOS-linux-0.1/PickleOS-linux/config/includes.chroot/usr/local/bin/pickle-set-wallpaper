@@ -1,0 +1,11 @@
+#!/bin/sh
+# Zet de Pickle-achtergrond op elk scherm, ook na het inloggen.
+WP=/usr/share/backgrounds/pickle/pickle-wallpaper.png
+# Bestaande schermen
+xfconf-query -c xfce4-desktop -l 2>/dev/null | grep -E 'last-image$' | while read p; do
+    xfconf-query -c xfce4-desktop -p "$p" -s "$WP" 2>/dev/null
+done
+# Standaardscherm aanmaken als er nog niets is
+xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/last-image -n -t string -s "$WP" 2>/dev/null
+xfconf-query -c xfce4-desktop -p /backdrop/screen0/monitor0/workspace0/image-style -n -t int -s 5 2>/dev/null
+exit 0

@@ -1,0 +1,15 @@
+#!/bin/sh
+set -e
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="Pickle OS 0.1"
+NAME="Pickle OS"
+VERSION_ID="0.1"
+VERSION="0.1"
+ID=pickleos
+ID_LIKE=debian
+HOME_URL="https://github.com/"
+EOF
+printf 'Pickle OS 0.1 \\n \\l\n\n' > /etc/issue
+echo "Pickle OS 0.1" > /etc/issue.net
+# Zorg dat de Pickle-commando's uitvoerbaar zijn
+chmod +x /usr/local/bin/pickle /usr/local/bin/pickle-set-wallpaper 2>/dev/null || true

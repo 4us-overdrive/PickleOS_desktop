@@ -1,0 +1,16 @@
+#!/bin/sh
+# Instellingen voor het bouwen van de Pickle OS live-cd.
+set -e
+
+lb config noauto \
+  --mode debian \
+  --distribution bookworm \
+  --architectures amd64 \
+  --archive-areas "main contrib non-free non-free-firmware" \
+  --debian-installer live \
+  --iso-application "Pickle OS" \
+  --iso-volume "Pickle OS 0.1" \
+  --iso-publisher "Krokant" \
+  --iso-preparer "Pickle OS build" \
+  --bootappend-live "boot=live components quiet splash username=pickle user-fullname=Pickle hostname=pickle-os" \
+  "${@}"

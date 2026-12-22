@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Het Pickle-commando. Typ "pickle" in de terminal.
+VERSIE="0.1"
+case "$1" in
+  --versie|-v)
+    echo "Pickle OS $VERSIE 🥒  knapperig en vers"
+    ;;
+  --vandaag)
+    echo "Vandaag is een goede dag om wat minder te scrollen. 🥒"
+    ;;
+  update)
+    echo "Pickle OS bijwerken..."
+    sudo apt-get update && sudo apt-get -y upgrade
+    flatpak update -y
+    ;;
+  winkel|store)
+    gnome-software &
+    ;;
+  ""|help|--help|-h)
+    echo "Pickle OS $VERSIE"
+    echo "Gebruik:"
+    echo "  pickle --versie     toon de versie"
+    echo "  pickle --vandaag    een augurk-tip"
+    echo "  pickle update       systeem en apps bijwerken"
+    echo "  pickle winkel       open de Pickle Winkel"
+    ;;
+  *)
+    echo "Onbekend commando: $1"
+    echo "Typ 'pickle help' voor hulp."
+    ;;
+esac

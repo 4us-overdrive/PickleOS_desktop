@@ -1,0 +1,54 @@
+# Alles wat in Pickle OS zit.
+# Live-systeem
+live-boot
+live-config
+live-config-systemd
+
+# Bureaublad (XFCE)
+xorg
+xfce4
+xfce4-terminal
+xfce4-goodies
+xfce4-notifyd
+thunar
+thunar-archive-plugin
+lightdm
+lightdm-gtk-greeter
+
+# Uiterlijk
+plymouth
+plymouth-themes
+greybird-gtk-theme
+papirus-icon-theme
+
+# Netwerk
+network-manager
+network-manager-gnome
+
+# Apps
+firefox-esr
+mousepad
+ristretto
+xfce4-taskmanager
+
+# Pickle Winkel (apps downloaden via Flathub)
+flatpak
+gnome-software
+gnome-software-plugin-flatpak
+
+# Handig onder de motorkap
+sudo
+curl
+wget
+git
+nano
+ca-certificates
+
+# Lettertypes
+fonts-dejavu
+
+# Firmware (wifi enz.)
+firmware-linux-free
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros

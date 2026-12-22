@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=Pickle
+Description=Pickle OS opstartscherm
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/pickle
+ScriptFile=/usr/share/plymouth/themes/pickle/pickle.script

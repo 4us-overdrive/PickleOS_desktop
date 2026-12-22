@@ -1,0 +1,4 @@
+#!/bin/sh
+set -e
+# De Pickle Winkel haalt apps van Flathub.
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
