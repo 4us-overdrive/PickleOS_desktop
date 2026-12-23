@@ -1,18 +1,61 @@
-#!/bin/sh
-set -e
-mkdir -p /etc/lightdm /etc/lightdm/lightdm.conf.d
-cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'GREET'
-[greeter]
-background = /usr/share/backgrounds/pickle/pickle-wallpaper.png
-theme-name = Greybird-dark
-icon-theme-name = Papirus-Dark
-font-name = Sans 11
-position = 50%,center 50%,center
-GREET
-cat > /etc/lightdm/lightdm.conf.d/50-pickle-autologin.conf <<'AUTO'
-[Seat:*]
-autologin-user=pickle
-autologin-user-timeout=0
-AUTO
-getent group autologin >/dev/null || groupadd -r autologin || true
-id pickle >/dev/null 2>&1 && gpasswd -a pickle autologin || true
+# Alles wat in Pickle OS zit.
+# Live-systeem
+live-boot
+live-config
+live-config-systemd
+
+# Bureaublad (XFCE)
+xorg
+xfce4
+xfce4-terminal
+xfce4-goodies
+xfce4-notifyd
+thunar
+thunar-archive-plugin
+lightdm
+lightdm-gtk-greeter
+
+# Uiterlijk
+plymouth
+plymouth-themes
+greybird-gtk-theme
+papirus-icon-theme
+
+# Netwerk
+network-manager
+network-manager-gnome
+
+# Apps
+firefox-esr
+mousepad
+ristretto
+xfce4-taskmanager
+
+# Pickle Winkel (apps downloaden via Flathub)
+flatpak
+gnome-software
+gnome-software-plugin-flatpak
+
+# Handig onder de motorkap
+sudo
+curl
+wget
+git
+nano
+ca-certificates
+
+# Lettertypes
+fonts-dejavu
+
+# Firmware (wifi enz.)
+firmware-linux-free
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+
+# Voor het Pickle-startmenu (Python + GTK)
+python3-gi
+gir1.2-gtk-3.0
+
+# Voor het Pickle-startmenu als webpagina
+gir1.2-webkit2-4.1
