@@ -30,8 +30,10 @@ body{
   box-shadow:0 10px 0 rgba(0,0,0,.18);transition:transform .1s ease, box-shadow .1s ease;}
 .tile:hover{transform:translateY(-4px);box-shadow:0 14px 0 rgba(0,0,0,.2);}
 .tile:active{transform:translateY(0);box-shadow:0 6px 0 rgba(0,0,0,.18);}
-.tile img{width:48px;height:48px;object-fit:contain;}
-.tile .ph{height:48px;}
+.tile .ico{width:62px;height:62px;border-radius:16px;background:var(--cream);border:2.5px solid var(--dark);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.15);}
+.tile .ico img{width:40px;height:40px;object-fit:contain;}
+.tile .ph{width:62px;height:62px;}
 .tile .lbl{font-size:25px;font-weight:700;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .badge{position:absolute;top:16px;right:18px;font-size:15px;width:30px;height:30px;border-radius:9px;
   display:flex;align-items:center;justify-content:center;border:2px solid currentColor;opacity:.65;}
@@ -83,7 +85,8 @@ function launch(id){ send({action:'launch',app:id}); }
 function run(cmd){ send({action:'run',cmd:cmd}); }
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function tileHTML(t,i,badge){
-  var ico=t.icon?('<img src="'+esc(t.icon)+'" onerror="this.style.visibility=\'hidden\'">'):'<div class="ph"></div>';
+  var inner=t.icon?('<img src="'+esc(t.icon)+'" onerror="this.parentNode.style.visibility=\'hidden\'">'):'';
+  var ico='<div class="ico">'+inner+'</div>';
   var b=badge?('<span class="badge dm">'+esc(badge)+'</span>'):'';
   return '<div class="tile c'+(i%4)+'" onclick="launch(\''+esc(t.app)+'\')">'+ico+'<span class="lbl dm">'+esc(t.label)+'</span>'+b+'</div>';
 }
