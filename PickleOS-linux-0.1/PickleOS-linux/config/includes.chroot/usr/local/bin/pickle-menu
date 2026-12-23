@@ -38,8 +38,31 @@ def resolve_icon(app):
         pass
     return ""
 
+def icon_key(app):
+    try:
+        cats = (app.get_categories() or "").lower()
+    except Exception:
+        cats = ""
+    aid = (app.get_id() or "").lower()
+    def h(*w): return any(x in aid for x in w)
+    def c(*w): return any(x in cats for x in w)
+    if h("firefox","chromium","chrome","browser","epiphany","brave","vivaldi") or c("webbrowser"): return "web"
+    if h("terminal","xterm","konsole","tilix","alacritty","kitty") or c("terminalemulator"): return "terminal"
+    if h("thunar","nautilus","nemo","caja","pcmanfm","files","dolphin") or c("filemanager","filesystem"): return "files"
+    if h("mousepad","gedit","kate","geany","text","vscode","code","nano","vim") or c("texteditor","ide"): return "text"
+    if h("ristretto","gthumb","eog","shotwell","gimp","inkscape","image","photo") or c("rastergraphics","vectorgraphics","photography","2dgraphics","viewer"): return "image"
+    if h("vlc","mpv","spotify","rhythmbox","audacity","music","video","mediaplayer","parole","clementine") or c("audiovideo","audio","video","player","music"): return "media"
+    if h("software","store","appstore","flatpak","discover","snap-store","gnome-software") or c("packagemanager"): return "store"
+    if h("settings","control","configuration","xfce4-settings","preferences") or c("settings","desktopsettings","hardwaresettings"): return "settings"
+    if h("thunderbird","evolution","geary","mailspring","mail") or c("email"): return "mail"
+    if h("signal","telegram","discord","whatsapp","element","pidgin","chat") or c("instantmessaging","chat"): return "chat"
+    if c("game"): return "game"
+    if h("calc") or c("calculator"): return "calc"
+    if h("taskmanager","monitor","htop","system") or c("monitor"): return "system"
+    return "app"
+
 def entry(app, label=None):
-    return {"label": label or app.get_display_name(), "app": app.get_id(), "icon": resolve_icon(app)}
+    return {"label": label or app.get_display_name(), "app": app.get_id(), "key": icon_key(app)}
 
 def collect():
     tiles = []
@@ -101,6 +124,10 @@ class Menu(Gtk.Window):
             self.launch(msg.get("app", ""))
         elif action == "run":
             self.run_cmd(msg.get("cmd", ""))
+        elif action == "pin":
+            self.pin(msg.get("app",""), msg.get("label",""))
+        elif action == "unpin":
+            self.unpin(msg.get("app",""))
         elif action == "close":
             Gtk.main_quit()
 
@@ -112,6 +139,32 @@ class Menu(Gtk.Window):
         except Exception:
             pass
         Gtk.main_quit()
+
+    def _raw_tiles(self):
+        try:
+            with open(CONFIG) as f:
+                return json.load(f)
+        except Exception:
+            return [dict(t) for t in DEFAULTS]
+
+    def _save(self, tiles):
+        try:
+            os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
+            with open(CONFIG, "w") as f:
+                json.dump(tiles, f)
+        except Exception:
+            pass
+
+    def pin(self, app_id, label):
+        if not app_id:
+            return
+        tiles = self._raw_tiles()
+        if not any(t.get("app") == app_id for t in tiles):
+            tiles.append({"label": label or app_id, "app": app_id})
+            self._save(tiles)
+
+    def unpin(self, app_id):
+        self._save([t for t in self._raw_tiles() if t.get("app") != app_id])
 
     def run_cmd(self, cmd):
         try:
