@@ -3,3 +3,4 @@ config/includes.chroot/usr/local/bin/pickle                        /usr/local/bi
 config/includes.chroot/usr/local/bin/pickle-menu                   /usr/local/bin/pickle-menu                    755
 config/includes.chroot/usr/local/bin/pickle-set-wallpaper          /usr/local/bin/pickle-set-wallpaper           755
 config/includes.chroot/usr/share/applications/pickle-menu.desktop  /usr/share/applications/pickle-menu.desktop   644
+config/includes.chroot/usr/local/share/pickle/menu.html  /usr/local/share/pickle/menu.html  644
