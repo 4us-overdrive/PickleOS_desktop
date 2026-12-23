@@ -30,10 +30,8 @@ body{
   box-shadow:0 10px 0 rgba(0,0,0,.18);transition:transform .1s ease, box-shadow .1s ease;}
 .tile:hover{transform:translateY(-4px);box-shadow:0 14px 0 rgba(0,0,0,.2);}
 .tile:active{transform:translateY(0);box-shadow:0 6px 0 rgba(0,0,0,.18);}
-.tile .ico{width:62px;height:62px;border-radius:16px;background:var(--cream);border:2.5px solid var(--dark);
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 3px 0 rgba(0,0,0,.15);}
-.tile .ico img{width:40px;height:40px;object-fit:contain;}
-.tile .ph{width:62px;height:62px;}
+.tile .ic{width:48px;height:48px;stroke:currentColor;}
+.tile .ph{height:48px;}
 .tile .lbl{font-size:25px;font-weight:700;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .badge{position:absolute;top:16px;right:18px;font-size:15px;width:30px;height:30px;border-radius:9px;
   display:flex;align-items:center;justify-content:center;border:2px solid currentColor;opacity:.65;}
@@ -56,6 +54,37 @@ body{
   color:var(--cream);cursor:pointer;display:flex;align-items:center;justify-content:center;}
 .power button svg{width:24px;height:24px;stroke:currentColor;}
 .power .off{background:var(--coral);color:var(--dark);border-color:var(--dark);}
+
+/* ===== Alle apps ===== */
+#allapps{position:fixed;inset:0;display:none;flex-direction:column;padding:48px 72px 30px;gap:22px;
+  background:linear-gradient(rgba(22,52,31,.96),rgba(16,38,23,.98)),
+    url("file:///usr/share/backgrounds/pickle/pickle-wallpaper.png") center/cover fixed;}
+#allapps.show{display:flex;}
+.ahead{display:flex;align-items:center;gap:22px;}
+.back{display:flex;align-items:center;gap:8px;padding:11px 18px;border:2.5px solid var(--sage);border-radius:14px;
+  color:var(--sage);cursor:pointer;font-family:'DejaVu Sans Mono',monospace;font-size:15px;}
+.back:hover{color:var(--cream);border-color:var(--cream);}
+.atitle{font-size:50px;color:var(--cream);flex:1;letter-spacing:2px;}
+.asearch{width:360px;height:52px;background:rgba(0,0,0,.2);border:2.5px solid var(--sage);border-radius:16px;
+  color:var(--cream);font-size:16px;padding:0 18px;outline:none;font-family:inherit;}
+.asearch:focus{border-color:var(--coral);}
+.alist{flex:1;column-count:4;column-gap:32px;overflow-y:auto;padding-right:6px;}
+.grp{break-inside:avoid;margin-bottom:14px;}
+.letter{font-size:28px;color:var(--coral);padding:0 8px 4px;}
+.approw{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:12px;cursor:pointer;color:var(--cream);}
+.approw:hover{background:rgba(255,255,255,.08);}
+.approw .ic{width:26px;height:26px;stroke:currentColor;flex-shrink:0;}
+.approw .nm{font-size:15px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.approw .dot{width:9px;height:9px;border-radius:50%;background:var(--coral);flex-shrink:0;}
+.afoot{display:flex;gap:22px;align-items:center;font-family:'DejaVu Sans Mono',monospace;font-size:13px;color:var(--sage);}
+.afoot .leg{display:flex;align-items:center;gap:8px;}
+.afoot .leg .dot{width:9px;height:9px;border-radius:50%;background:var(--coral);}
+.ctx{position:fixed;background:var(--cream);color:var(--dark);border:3px solid var(--dark);border-radius:16px;
+  box-shadow:6px 6px 0 rgba(0,0,0,.3);padding:6px;display:none;z-index:50;min-width:220px;}
+.ctx.show{display:block;}
+.ctx div{padding:11px 14px;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:10px;}
+.ctx div:hover{background:var(--green);color:var(--light);}
+.ctx svg{width:18px;height:18px;stroke:currentColor;}
 </style>
 </head>
 <body>
@@ -77,6 +106,24 @@ body{
     </div>
   </div>
 </div>
+
+<div id="allapps">
+  <div class="ahead">
+    <div class="back" onclick="closeAll()"><span>&#8592;</span> Startmenu</div>
+    <div class="atitle dm">ALLE APPS</div>
+    <input class="asearch" id="aq" placeholder="typ om te zoeken…">
+  </div>
+  <div class="alist" id="alllist"></div>
+  <div class="afoot">
+    <span class="leg"><span class="dot"></span> staat op een tegel</span>
+    <span>rechtermuisknop = opties</span>
+    <span><b>Esc</b> terug</span>
+    <span id="acount" style="margin-left:auto"></span>
+  </div>
+</div>
+
+<div class="ctx" id="ctx"></div>
+
 <script>
 /*PICKLE_DATA*/
 var P = window.PICKLE || {tiles:[],apps:[]};
@@ -84,32 +131,118 @@ function send(o){ try{ window.webkit.messageHandlers.pickle.postMessage(JSON.str
 function launch(id){ send({action:'launch',app:id}); }
 function run(cmd){ send({action:'run',cmd:cmd}); }
 function esc(s){return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
-function tileHTML(t,i,badge){
-  var inner=t.icon?('<img src="'+esc(t.icon)+'" onerror="this.parentNode.style.visibility=\'hidden\'">'):'';
-  var ico='<div class="ico">'+inner+'</div>';
-  var b=badge?('<span class="badge dm">'+esc(badge)+'</span>'):'';
-  return '<div class="tile c'+(i%4)+'" onclick="launch(\''+esc(t.app)+'\')">'+ico+'<span class="lbl dm">'+esc(t.label)+'</span>'+b+'</div>';
+function isPinned(id){ return P.tiles.some(function(t){return t.app===id;}); }
+
+var ICONS={
+ web:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>',
+ terminal:'<path d="M4 17l6-5-6-5"/><path d="M12 19h8"/>',
+ files:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+ text:'<path d="M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5M9 13h6M9 17h5"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M4 18l5-5 4 4 3-3 4 4"/>',
+ media:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ store:'<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+ settings:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
+ chat:'<path d="M21 11.5a8.5 8.5 0 0 1-12 7.7L3 21l1.8-6A8.5 8.5 0 1 1 21 11.5z"/>',
+ game:'<rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 12h3M8.5 10.5v3M16 11h.01M18.5 13h.01"/>',
+ calc:'<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 10h2M8 14h2M8 18h6M14 14h2M14 10h2"/>',
+ system:'<path d="M3 12h4l2-6 4 12 2-6h6"/>',
+ app:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'
+};
+function iconSVG(key,cls){return '<svg class="'+(cls||'ic')+'" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+(ICONS[key]||ICONS.app)+'</svg>';}
+
+/* ---------- Startscherm ---------- */
+function tileHTML(t,i){
+  var b='<span class="badge dm">'+esc((t.label||'?').charAt(0).toUpperCase())+'</span>';
+  return '<div class="tile c'+(i%4)+'" onclick="launch(\''+esc(t.app)+'\')">'+iconSVG(t.key)+'<span class="lbl dm">'+esc(t.label)+'</span>'+b+'</div>';
 }
-function render(list,withPlus){
+function renderHome(list){
   var h='';
-  list.forEach(function(t,i){ h+=tileHTML(t,i,(t.label||'?').charAt(0).toUpperCase()); });
-  if(withPlus){ h+='<div class="plus" onclick="render(P.apps,false)"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>'; }
+  (list||P.tiles).forEach(function(t,i){ h+=tileHTML(t,i); });
+  if(!list){ h+='<div class="plus" onclick="openAll()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></div>'; }
   document.getElementById('grid').innerHTML=h;
 }
-function showTiles(){ render(P.tiles,true); }
-function search(q){
+function homeSearch(q){
   q=(q||'').toLowerCase().trim();
-  if(!q){ showTiles(); return; }
-  var r=P.apps.filter(function(a){return a.label.toLowerCase().indexOf(q)>=0;}).slice(0,16);
-  render(r,false);
+  if(!q){ renderHome(); return; }
+  renderHome(P.apps.filter(function(a){return a.label.toLowerCase().indexOf(q)>=0;}).slice(0,12));
 }
-var q=document.getElementById('q');
-q.addEventListener('input',function(e){search(e.target.value);});
-q.addEventListener('keydown',function(e){
-  if(e.key==='Enter'){ var f=document.querySelector('.tile'); if(f) f.click(); }
-  if(e.key==='Escape'){ send({action:'close'}); }
+
+/* ---------- Alle apps ---------- */
+function renderAll(filter){
+  filter=(filter||'').toLowerCase().trim();
+  var apps=P.apps.filter(function(a){return !filter || a.label.toLowerCase().indexOf(filter)>=0;});
+  var groups={};
+  apps.forEach(function(a){
+    var L=(a.label||'#').charAt(0).toUpperCase();
+    if(!/[A-Z]/.test(L)) L='#';
+    (groups[L]=groups[L]||[]).push(a);
+  });
+  var keys=Object.keys(groups).sort();
+  var h='';
+  keys.forEach(function(L){
+    h+='<div class="grp"><div class="letter dm">'+L+'</div>';
+    groups[L].forEach(function(a){
+      var dot=isPinned(a.app)?'<span class="dot"></span>':'';
+      h+='<div class="approw" onclick="launch(\''+esc(a.app)+'\')" oncontextmenu="showCtx(event,\''+esc(a.app)+'\',\''+esc(a.label)+'\');return false;">'+iconSVG(a.key)+'<span class="nm">'+esc(a.label)+'</span>'+dot+'</div>';
+    });
+    h+='</div>';
+  });
+  document.getElementById('alllist').innerHTML=h || '<div style="color:var(--sage);padding:10px">geen apps gevonden</div>';
+  document.getElementById('acount').textContent=apps.length+' apps';
+}
+function openAll(){
+  hideCtx();
+  document.getElementById('allapps').classList.add('show');
+  renderAll('');
+  var a=document.getElementById('aq'); a.value=''; a.focus();
+}
+function closeAll(){
+  hideCtx();
+  document.getElementById('allapps').classList.remove('show');
+  document.getElementById('q').focus();
+}
+
+/* ---------- Rechtermuisknop-menu ---------- */
+function showCtx(ev,app,label){
+  ev.preventDefault();
+  var pinned=isPinned(app);
+  var m=document.getElementById('ctx');
+  var pinItem = pinned
+    ? '<div onclick="unpin(\''+esc(app)+'\')">'+iconSVG('app','')+' Van tegel halen</div>'
+    : '<div onclick="pin(\''+esc(app)+'\',\''+esc(label)+'\')">'+iconSVG('app','')+' Op een tegel zetten</div>';
+  m.innerHTML='<div onclick="launch(\''+esc(app)+'\')">'+iconSVG('web','')+' Openen</div>'+pinItem;
+  m.style.left=Math.min(ev.clientX, window.innerWidth-240)+'px';
+  m.style.top=Math.min(ev.clientY, window.innerHeight-130)+'px';
+  m.classList.add('show');
+}
+function hideCtx(){ document.getElementById('ctx').classList.remove('show'); }
+function pin(app,label){
+  if(!isPinned(app)) P.tiles.push({label:label,app:app,key:keyFor(app)});
+  send({action:'pin',app:app,label:label});
+  hideCtx(); renderAll(document.getElementById('aq').value); renderHome();
+}
+function unpin(app){
+  P.tiles=P.tiles.filter(function(t){return t.app!==app;});
+  send({action:'unpin',app:app});
+  hideCtx(); renderAll(document.getElementById('aq').value); renderHome();
+}
+function keyFor(app){ var a=P.apps.filter(function(x){return x.app===app;}); return a.length?a[0].key:'app'; }
+
+/* ---------- Toetsen & klok ---------- */
+var q=document.getElementById('q'), aq=document.getElementById('aq');
+q.addEventListener('input',function(e){homeSearch(e.target.value);});
+q.addEventListener('keydown',function(e){ if(e.key==='Enter'){var f=document.querySelector('#grid .tile');if(f)f.click();} if(e.key==='Escape') send({action:'close'}); });
+aq.addEventListener('input',function(e){renderAll(e.target.value);});
+aq.addEventListener('keydown',function(e){ if(e.key==='Enter'){var f=document.querySelector('#alllist .approw');if(f)f.click();} if(e.key==='Escape'){e.stopPropagation();closeAll();} });
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    if(document.getElementById('ctx').classList.contains('show')){ hideCtx(); return; }
+    if(document.getElementById('allapps').classList.contains('show')){ closeAll(); return; }
+    send({action:'close'});
+  }
 });
-document.addEventListener('keydown',function(e){ if(e.key==='Escape') send({action:'close'}); });
+document.addEventListener('click',function(e){ if(!e.target.closest('#ctx')) hideCtx(); });
 function clock(){
   var d=new Date();
   document.getElementById('clock').textContent=('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
@@ -118,7 +251,7 @@ function clock(){
   document.getElementById('date').textContent=days[d.getDay()]+' '+d.getDate()+' '+mon[d.getMonth()];
 }
 clock(); setInterval(clock,1000);
-showTiles();
+renderHome();
 q.focus();
 </script>
 </body>
