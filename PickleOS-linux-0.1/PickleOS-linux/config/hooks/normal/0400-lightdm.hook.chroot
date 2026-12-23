@@ -1,11 +1,21 @@
 #!/bin/sh
 set -e
-mkdir -p /etc/lightdm
-cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'EOF'
+mkdir -p /etc/lightdm /etc/lightdm/lightdm.conf.d
+# Uiterlijk van het inlogscherm (voor als het toch verschijnt)
+cat > /etc/lightdm/lightdm-gtk-greeter.conf <<'GREET'
 [greeter]
 background = /usr/share/backgrounds/pickle/pickle-wallpaper.png
 theme-name = Greybird-dark
 icon-theme-name = Papirus-Dark
 font-name = Sans 11
 position = 50%,center 50%,center
-EOF
+GREET
+# Automatisch inloggen als 'pickle', zodat je geen inlogscherm ziet
+cat > /etc/lightdm/lightdm.conf.d/50-pickle-autologin.conf <<'AUTO'
+[Seat:*]
+autologin-user=pickle
+autologin-user-timeout=0
+AUTO
+# De autologin-groep bestaat moeten (anders weigert lightdm)
+getent group autologin >/dev/null || groupadd -r autologin || true
+id pickle >/dev/null 2>&1 && gpasswd -a pickle autologin || true
