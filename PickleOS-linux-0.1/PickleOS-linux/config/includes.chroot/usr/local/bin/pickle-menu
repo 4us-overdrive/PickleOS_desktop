@@ -41,11 +41,17 @@ window {{ background-color: {DARK}; }}
 .search {{ background: transparent; color: {CREAM}; border: 3px solid {SAGE};
           border-radius: 18px; padding: 10px 16px; font-size: 18px; caret-color: {CORAL}; }}
 .tile {{ border-radius: 26px; border: 3px solid {DARK}; }}
-.tile-coral {{ background-color: {CORAL}; }}
-.tile-green {{ background-color: {GREEN}; }}
-.tile-dark  {{ background-color: {DARK}; border-color: {SAGE}; }}
-.tile-light {{ background-color: {LIGHT}; }}
-.tile-plus  {{ background: transparent; border: 3px dashed {SAGE}; border-radius: 26px; }}
+button.tile {{ background-image: none; box-shadow: none; }}
+button.tile-coral {{ background-color: {CORAL}; }}
+button.tile-green {{ background-color: {GREEN}; }}
+button.tile-dark  {{ background-color: {DARK}; border-color: {SAGE}; }}
+button.tile-light {{ background-color: {LIGHT}; }}
+button.tile-coral:hover {{ background-color: #ff7474; }}
+button.tile-green:hover {{ background-color: #6aa34a; }}
+button.tile-dark:hover  {{ background-color: #1e4a2c; }}
+button.tile-light:hover {{ background-color: #fffdf4; }}
+.tile-plus {{ background-color: transparent; background-image: none; box-shadow: none; border: 3px dashed {SAGE}; border-radius: 26px; }}
+button.tile-plus:hover {{ background-color: rgba(169,201,143,0.12); }}
 .tlabel {{ font-weight: bold; font-size: 18px; }}
 .fg-dark {{ color: {DARK}; }}
 .fg-cream {{ color: {CREAM}; }}
