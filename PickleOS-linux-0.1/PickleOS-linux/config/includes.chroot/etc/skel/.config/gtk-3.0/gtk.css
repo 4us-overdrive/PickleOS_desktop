@@ -1,0 +1,25 @@
+/* Pickle OS bureaublad-stijl (balk en dock) */
+.xfce4-panel.panel {
+  background-color: #16341F;
+  border: none;
+}
+.xfce4-panel.panel button {
+  color: #FDF1C4;
+  border-radius: 12px;
+  padding: 1px 6px;
+}
+.xfce4-panel.panel button:hover {
+  background-color: rgba(253,241,196,0.15);
+}
+.xfce4-panel.panel button:checked {
+  background-color: rgba(255,90,90,0.9);
+  color: #16341F;
+}
+.xfce4-panel.panel label {
+  color: #FDF1C4;
+  font-family: "DejaVu Sans Mono", monospace;
+}
+/* De klok iets strakker */
+.xfce4-panel.panel .clock, .xfce4-panel.panel #clock {
+  color: #FDF1C4;
+}
