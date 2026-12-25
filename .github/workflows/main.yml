@@ -35,6 +35,18 @@ jobs:
           chmod +x auto/config
           chmod +x config/hooks/normal/*.hook.chroot || true
           chmod +x config/includes.chroot/usr/local/bin/* || true
+          # --- Pickle-config (balk, kleuren, klok, dock) in de ISO bakken ---
+          TAR=$(find "$GITHUB_WORKSPACE" -name pickle-config.tar.gz | head -n1)
+          if [ -n "$TAR" ]; then
+            echo "Pickle-config gevonden: $TAR"
+            mkdir -p config/includes.chroot/etc/skel
+            tar xzf "$TAR" -C config/includes.chroot/etc/skel
+            echo "== Gebakken in skel: =="
+            find config/includes.chroot/etc/skel -maxdepth 5 -type f | head -60
+          else
+            echo "LET OP: geen pickle-config.tar.gz gevonden, ISO zonder jouw instellingen."
+          fi
+          # ----------------------------------------------------------------
           lb config --debian-installer none
           lb build
           iso=$(ls *.iso 2>/dev/null | head -n1)
