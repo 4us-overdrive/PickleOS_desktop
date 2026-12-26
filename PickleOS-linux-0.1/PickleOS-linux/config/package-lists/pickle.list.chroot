@@ -38,6 +38,7 @@ gnome-software-plugin-flatpak
 
 # Handig onder de motorkap
 sudo
+bubblewrap
 curl
 wget
 git
