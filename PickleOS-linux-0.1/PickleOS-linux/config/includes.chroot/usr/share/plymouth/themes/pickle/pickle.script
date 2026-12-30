@@ -9,38 +9,37 @@ logoy = Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 22;
 logo.sprite.SetX(Window.GetWidth() / 2 - logo.image.GetWidth() / 2);
 logo.sprite.SetY(logoy);
 
-# laad-bolletjes onder het logo
-dotimg = Image("dot.png");
-num_dots = 5;
-dw = dotimg.GetWidth();
+# laad-bolletjes onder het logo (los uitgeschreven, geen lus = max. compatibel)
+dot.image = Image("dot.png");
+dw = dot.image.GetWidth();
 gap = dw * 1.9;
-row_w = gap * (num_dots - 1);
+cx = Window.GetWidth() / 2 - dw / 2;
 doty = logoy + logo.image.GetHeight() + 46;
-startx = Window.GetWidth() / 2 - row_w / 2 - dw / 2;
-for (i = 0; i < num_dots; i++) {
-    dots[i] = Sprite(dotimg);
-    dots[i].SetX(startx + i * gap);
-    dots[i].SetY(doty);
-    dots[i].SetOpacity(0.22);
-}
+
+d0 = Sprite(); d0.SetImage(dot.image); d0.SetX(cx - gap * 2); d0.SetY(doty); d0.SetOpacity(0.22);
+d1 = Sprite(); d1.SetImage(dot.image); d1.SetX(cx - gap);     d1.SetY(doty); d1.SetOpacity(0.22);
+d2 = Sprite(); d2.SetImage(dot.image); d2.SetX(cx);           d2.SetY(doty); d2.SetOpacity(0.22);
+d3 = Sprite(); d3.SetImage(dot.image); d3.SetX(cx + gap);     d3.SetY(doty); d3.SetOpacity(0.22);
+d4 = Sprite(); d4.SetImage(dot.image); d4.SetX(cx + gap * 2); d4.SetY(doty); d4.SetOpacity(0.22);
 
 progress = 0;
 fun refresh_callback () {
     progress = progress + 1;
 
-    # logo zacht laten pulseren
     phase = progress - (Math.Int(progress / 120) * 120);
     o = phase / 120;
     if (phase > 60) o = (120 - phase) / 120;
     logo.sprite.SetOpacity(0.80 + o * 0.45);
 
-    # bolletje dat langsloopt
     step = Math.Int(progress / 7);
-    active = step - (Math.Int(step / num_dots) * num_dots);
-    for (i = 0; i < num_dots; i++) {
-        if (i == active) dots[i].SetOpacity(1.0);
-        else dots[i].SetOpacity(0.22);
-    }
+    active = step - (Math.Int(step / 5) * 5);
+    d0.SetOpacity(0.22); d1.SetOpacity(0.22); d2.SetOpacity(0.22);
+    d3.SetOpacity(0.22); d4.SetOpacity(0.22);
+    if (active == 0) d0.SetOpacity(1.0);
+    if (active == 1) d1.SetOpacity(1.0);
+    if (active == 2) d2.SetOpacity(1.0);
+    if (active == 3) d3.SetOpacity(1.0);
+    if (active == 4) d4.SetOpacity(1.0);
 }
 Plymouth.SetRefreshFunction(refresh_callback);
 
